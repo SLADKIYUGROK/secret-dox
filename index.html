@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>SYSTEM OVERRIDE</title>
+    <style>
+        body { margin: 0; background: black; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Courier New', monospace; color: #00ff00; }
+        #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.3; }
+        #logs { position: fixed; left: 10px; top: 10px; width: 300px; font-size: 12px; z-index: 2; pointer-events: none; }
+        #startBtn { padding: 20px 40px; color: #00ff00; border: 2px solid #00ff00; background: none; font-size: 1.5rem; cursor: pointer; font-weight: bold; z-index: 100; box-shadow: 0 0 15px #00ff00; }
+        #demon { position: absolute; opacity: 0; max-width: 350px; filter: contrast(150%) brightness(1.2); z-index: 5; transition: 1s; }
+        #loader { display: none; font-size: 5rem; color: #00ff00; font-weight: bold; z-index: 10; }
+        .glitch { animation: g 0.1s infinite; z-index: 1000 !important; opacity: 1 !important; }
+        @keyframes g { 0% { transform: translate(5px, 5px) rotate(2deg); filter: hue-rotate(90deg) invert(1); } 50% { transform: translate(-5px, -5px) rotate(-2deg); } }
+        .strobe { animation: s 0.05s infinite; }
+        @keyframes s { 0% { background: black; } 50% { background: #400; } }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas><div id="logs"></div><audio id="m" src="music.mp3"></audio>
+    <button id="startBtn" onclick="run()">[ ИНИЦИИРОВАТЬ ВЗЛОМ ]</button>
+    <img id="demon" src="demon.png"><div id="loader">0%</div>
+    <script>
+        const canvas = document.getElementById('matrix'); const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const alphabet = "0123456789ABCDEF"; const fontSize = 16; const columns = canvas.width / fontSize;
+        const drops = []; for (let x = 0; x < columns; x++) drops[x] = 1;
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0f0"; ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+        function addLog(text) {
+            const log = document.getElementById('logs'); const div = document.createElement('div');
+            div.textContent = "> " + text; log.appendChild(div);
+            if (log.childNodes.length > 15) log.removeChild(log.firstChild);
+        }
+        function run() {
+            document.getElementById('startBtn').style.display = 'none'; document.getElementById('m').play();
+            const d = document.getElementById('demon');
+            const logInterval = setInterval(() => {
+                const phrases = ["CONNECTING...", "BYPASSING...", "INJECTING...", "DECRYPTING...", "ACCESS GRANTED"];
+                addLog(phrases[Math.floor(Math.random() * phrases.length)]);
+            }, 700);
+            setTimeout(() => { d.style.opacity = '0.6'; }, 1000);
+            setTimeout(() => {
+                const l = document.getElementById('loader'); l.style.display = 'block';
+                let c = 0; const i = setInterval(() => {
+                    c += 1; l.textContent = c + "%";
+                    if (c >= 100) { 
+                        clearInterval(i); clearInterval(logInterval);
+                        l.style.display = 'none'; d.classList.add('glitch');
+                        document.body.classList.add('strobe');
+                    }
+                }, 85);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
